@@ -256,8 +256,7 @@ internal sealed class LoglizeLoggerProvider(IOptions<LoglizeAspNetCoreOptions> o
 
 internal sealed class LoglizeILogger(string category, LoglizeAspNetCoreOptions o) : ILogger
 {
-    private readonly bool _ignored = category.StartsWith("Loglize", StringComparison.Ordinal) ||
-                                     category.StartsWith("System.Net.Http.HttpClient.Loglize", StringComparison.Ordinal);
+    private readonly bool _ignored = ExceptionProcessor.IsSdkType(category);
 
     public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 

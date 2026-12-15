@@ -66,8 +66,7 @@ internal static class ExceptionProcessor
             if (method is null) continue;
             var type = method.DeclaringType;
             var module = type?.FullName ?? type?.Name ?? "";
-            if (module.StartsWith("Loglize.", StringComparison.Ordinal) && !module.StartsWith("Loglize.Tests", StringComparison.Ordinal))
-                continue;
+            if (IsSdkType(module)) continue;
             var o = new JsonObject
             {
                 ["function"] = FunctionName(method),
@@ -118,8 +117,14 @@ internal static class ExceptionProcessor
         return plus > 0 ? module[..plus] : module;
     }
 
+    /// <summary>The SDK's own types: Loglize.X (core) and Loglize.AspNetCore.X; not an app's Loglize.Tests or similar.</summary>
+    public static bool IsSdkType(string fullName) =>
+        fullName.StartsWith("Loglize.AspNetCore.", StringComparison.Ordinal) ||
+        (fullName.StartsWith("Loglize.", StringComparison.Ordinal) && fullName.IndexOf('.', "Loglize.".Length) < 0);
+
     public static bool InApp(string module, LoglizeOptions opts)
     {
+        if (IsSdkType(module)) return false;
         foreach (var p in opts.InAppInclude)
             if (module.StartsWith(p, StringComparison.Ordinal)) return true;
         foreach (var p in opts.InAppExclude)

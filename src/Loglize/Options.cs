@@ -34,9 +34,9 @@ public class LoglizeOptions
     public bool EnableLogs { get; set; }
     /// <summary>Exception types (full or short names) never reported.</summary>
     public List<string> IgnoreExceptions { get; } = new() { "System.OperationCanceledException", "System.Threading.Tasks.TaskCanceledException" };
-    /// <summary>Namespace prefixes that are your code (default: everything outside System., Microsoft., Loglize.).</summary>
+    /// <summary>Namespace prefixes that are your code (default: everything outside System., Microsoft. and the SDK).</summary>
     public List<string> InAppInclude { get; } = new();
-    public List<string> InAppExclude { get; } = new() { "System.", "Microsoft.", "Loglize.", "Npgsql.", "Grpc.", "Polly." };
+    public List<string> InAppExclude { get; } = new() { "System.", "Microsoft.", "Npgsql.", "Grpc.", "Polly." };
     /// <summary>Outgoing requests that get traceparent/baggage. Empty = all.</summary>
     public List<string> TracePropagationTargets { get; } = new();
     /// <summary>Report AppDomain unhandled and unobserved task exceptions. Default true.</summary>
