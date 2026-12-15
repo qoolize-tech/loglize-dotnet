@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: dotnet build src/Loglize.AspNetCore/Loglize.AspNetCore.csproj -c Release
+      - run: dotnet test test/Loglize.Tests/Loglize.Tests.csproj -c Release --logger "console;verbosity=normal"
+      - run: |
+          dotnet pack src/Loglize/Loglize.csproj -c Release -o artifacts
+          dotnet pack src/Loglize.AspNetCore/Loglize.AspNetCore.csproj -c Release -o artifacts
+          ls -la artifacts

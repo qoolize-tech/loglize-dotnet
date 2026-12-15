@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <PackageId>Loglize.AspNetCore</PackageId>
+    <Description>Loglize for ASP.NET Core: request transactions, unhandled exceptions, ILogger, outgoing HttpClient spans.</Description>
+    <RootNamespace>Loglize.AspNetCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Loglize/Loglize.csproj" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Loglize.Tests" />
+  </ItemGroup>
+</Project>

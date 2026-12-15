@@ -1,0 +1,41 @@
+name: release
+# Publishes Loglize and Loglize.AspNetCore to NuGet when a GitHub release v<version> is published
+# (Releases -> Draft a new release -> tag v0.1.0 on main). The tag must match <Version> in Directory.Build.props.
+# NuGet trusted publishing: no stored API key. NuGet/login exchanges this workflow's OIDC token for a short-lived key
+# (policy on nuget.org: owner qoolize, repository qoolize-tech/loglize-dotnet, workflow release.yml).
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Version matches the tag
+        run: |
+          v=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)
+          [ "$v" = "${GITHUB_REF_NAME#v}" ] || { echo "::error::Directory.Build.props is $v, tag is $GITHUB_REF_NAME"; exit 1; }
+      - run: dotnet test test/Loglize.Tests/Loglize.Tests.csproj -c Release
+      - run: |
+          dotnet pack src/Loglize/Loglize.csproj -c Release -o artifacts
+          dotnet pack src/Loglize.AspNetCore/Loglize.AspNetCore.csproj -c Release -o artifacts
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: qoolize
+      - run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
